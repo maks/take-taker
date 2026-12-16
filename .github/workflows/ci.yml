@@ -21,11 +21,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
-      # The preBuild step compiles src/main/cpp/usbiso.c with the NDK for every ABI.
-      - name: Install NDK
-        run: sdkmanager --install "ndk;28.2.13676358"
+      # Plain sdkmanager installs; android-actions/setup-android@v3 currently
+      # fails on the runner's preinstalled cmdline-tools ("Failed to find package 'tools'").
+      - name: Install SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
