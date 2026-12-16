@@ -14,8 +14,16 @@ class Player(private val take: Take, private val tracks: () -> List<Track>) {
 
     val playing get() = thread != null
 
-    /** Frame currently heard. */
-    fun position(): Long = from + (track?.playbackHeadPosition?.toLong() ?: 0L)
+    /** Frame currently heard. Safe to call after playback has ended. */
+    fun position(): Long {
+        val at = track ?: return from
+        return try {
+            from + at.playbackHeadPosition.toLong()
+        } catch (e: IllegalStateException) {
+            // track was released between the null check and the call
+            from
+        }
+    }
 
     fun play(start: Long, end: Long, onEnd: () -> Unit) {
         stop()
@@ -54,8 +62,8 @@ class Player(private val take: Take, private val tracks: () -> List<Track>) {
                 while (!stopped && at.playbackHeadPosition < total) Thread.sleep(8)
             }
             runCatching { at.stop() }
+            track = null // drop the reference before release so position() can't see it
             at.release()
-            track = null
             thread = null
             if (!stopped) onEnd()
         }, "player").apply { start() }

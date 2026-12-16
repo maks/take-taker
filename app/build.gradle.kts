@@ -22,8 +22,8 @@ android {
         applicationId = "com.manichord.taketaker"
         minSdk = 29
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.6.2"
+        versionCode = 14
+        versionName = "0.6.4"
     }
 
     signingConfigs {
@@ -72,6 +72,7 @@ dependencies {
     // pure-java LAME port; its one javax.sound dependency is stubbed in src/main/java/javax
     implementation("de.sciss:jump3r:1.0.5")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.mockito:mockito-core:5.18.0")
 }
 
 // One C file, so skip ndk-build/CMake (ndk-build chokes on spaces in the project path)
