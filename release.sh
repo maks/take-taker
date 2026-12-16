@@ -74,10 +74,10 @@ AAB=app/build/outputs/bundle/release/app-release.aab
 
 EXPECTED_FP="A9:E1:D0:DC:40:42:CB:E8:40:BB:0A:03:65:3A:DF:BD:7B:E1:25:27:05:26:F0:51:A8:B9:DA:52:6B:0F:57:97" # production cert, CN=Manichord
 CERT_TMP=$(mktemp -d)
-trap 'rm -f keystore.properties "$CERT_TMP"/UPLOAD.RSA' EXIT
-unzip -o -q "$AAB" META-INF/UPLOAD.RSA -d "$CERT_TMP" \
+trap 'rm -f keystore.properties; rm -rf "$CERT_TMP"' EXIT
+unzip -o -q "$AAB" "META-INF/UPLOAD.RSA" -d "$CERT_TMP" \
   || die "could not read signing cert from $AAB (no META-INF/UPLOAD.RSA — unsigned?)"
-FP=$(keytool -printcert -file "$CERT_TMP/UPLOAD.RSA" 2>/dev/null | grep -m1 "SHA256:" | sed 's/.*SHA256: //')
+FP=$(keytool -printcert -file "$CERT_TMP/META-INF/UPLOAD.RSA" 2>/dev/null | grep -m1 "SHA256:" | sed 's/.*SHA256: //')
 [[ "$FP" == "$EXPECTED_FP" ]] \
   || die "signing cert mismatch: got $FP, expected the production cert $EXPECTED_FP"
 echo "Signature OK: CN=Manichord, SHA-256 $FP (matches production upload key)"
