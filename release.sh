@@ -68,15 +68,19 @@ echo "Using JAVA_HOME=$JAVA_HOME"
 AAB=app/build/outputs/bundle/release/app-release.aab
 [[ -f "$AAB" ]] || die "expected $AAB was not produced"
 
-# ---- verify the signature -------------------------------------------------------
+# ---- verify the signing certificate ---------------------------------------------
+# apksigner cannot verify an AAB directly (no AndroidManifest at the archive
+# root); the upload cert lives in META-INF/UPLOAD.RSA instead.
 
-BT="$(ls -d "$HOME"/Android/Sdk/build-tools/* 2>/dev/null | sort -V | tail -1)"
-APKSIGNER="$BT/apksigner"
-[[ -x "$APKSIGNER" ]] || die "apksigner not found under $BT"
-"$APKSIGNER" verify --print-certs "$AAB" >/dev/null 2>&1 \
-  || die "AAB signature verification failed"
-echo "Signature OK:"
-"$APKSIGNER" verify --print-certs "$AAB" 2>/dev/null | grep -i "certificate DN\|SHA-256 digest" | head -3
+EXPECTED_FP="A9:E1:D0:DC:40:42:CB:E8:40:BB:0A:03:65:3A:DF:BD:7B:E1:25:27:05:26:F0:51:A8:B9:DA:52:6B:0F:57:97" # production cert, CN=Manichord
+CERT_TMP=$(mktemp -d)
+trap 'rm -f keystore.properties "$CERT_TMP"/UPLOAD.RSA' EXIT
+unzip -o -q "$AAB" META-INF/UPLOAD.RSA -d "$CERT_TMP" \
+  || die "could not read signing cert from $AAB (no META-INF/UPLOAD.RSA — unsigned?)"
+FP=$(keytool -printcert -file "$CERT_TMP/UPLOAD.RSA" 2>/dev/null | grep -m1 "SHA256:" | sed 's/.*SHA256: //')
+[[ "$FP" == "$EXPECTED_FP" ]] \
+  || die "signing cert mismatch: got $FP, expected the production cert $EXPECTED_FP"
+echo "Signature OK: CN=Manichord, SHA-256 $FP (matches production upload key)"
 
 VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
 CODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
