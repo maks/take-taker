@@ -17,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-OP_SECRET="${OP_SECRET:-op://private/take-taker upload keystore/upload keystore password}"
+OP_SECRET="${OP_SECRET:-op://Private/take-taker on google play/password}"
 KEY_ALIAS="${KEY_ALIAS:-upload}"
 
 die() { echo "error: $*" >&2; exit 1; }
