@@ -52,8 +52,18 @@ trap 'rm -f keystore.properties' EXIT   # never leave the passphrase on disk
 
 # ---- build --------------------------------------------------------------------
 
-JAVA_HOME="${JAVA_HOME:-$HOME/apps/android-studio/jbr}" \
-  ./gradlew clean bundleRelease -x lint
+# Pick a working JDK: the shell may export a stale JAVA_HOME (e.g. the old
+# android-studio/jre that no longer exists), so verify before using it.
+if [[ -x "${JAVA_HOME:-}/bin/java" ]]; then
+  : # caller's JAVA_HOME is fine
+elif [[ -x "$HOME/apps/android-studio/jbr/bin/java" ]]; then
+  export JAVA_HOME="$HOME/apps/android-studio/jbr"
+else
+  die "no usable JDK: set JAVA_HOME (tried $JAVA_HOME and $HOME/apps/android-studio/jbr)"
+fi
+echo "Using JAVA_HOME=$JAVA_HOME"
+
+./gradlew clean bundleRelease -x lint
 
 AAB=app/build/outputs/bundle/release/app-release.aab
 [[ -f "$AAB" ]] || die "expected $AAB was not produced"
