@@ -25,8 +25,12 @@ jobs:
       # fails on the runner's preinstalled cmdline-tools ("Failed to find package 'tools'").
       - name: Install SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls -R "$ANDROID_HOME" 2>/dev/null | head -30
+          SDKM=$(find /usr/local/lib/android /opt -name sdkmanager -type f 2>/dev/null | head -1)
+          echo "sdkmanager at: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null
+          "$SDKM" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
