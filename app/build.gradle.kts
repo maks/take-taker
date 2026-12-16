@@ -22,8 +22,8 @@ android {
         applicationId = "com.manichord.taketaker"
         minSdk = 29
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.6.3"
+        versionCode = 14
+        versionName = "0.6.4"
     }
 
     signingConfigs {
