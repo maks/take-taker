@@ -22,10 +22,8 @@ jobs:
           java-version: 17
 
       # Plain sdkmanager installs; android-actions/setup-android@v3 currently
-      # fails on the runner's preinstalled cmdline-tools ("Failed to find package 'tools'").
-      # android-actions/setup-android@v3 currently fails on the runner image
-      # ("Failed to find package 'tools'"), and sdkmanager is not on PATH, so
-      # locate and call it directly.
+      # fails on the runner image ("Failed to find package 'tools'"), and
+      # sdkmanager is not on PATH, so locate and call it directly.
       - name: Install SDK packages
         run: |
           SDKM=$(find "$ANDROID_HOME" /usr/local/lib/android /opt -name sdkmanager -type f 2>/dev/null | head -1)
@@ -37,6 +35,23 @@ jobs:
 
       - name: Unit tests
         run: ./gradlew testDebugUnitTest -x lint
+
+      - name: Assemble debug APK and release AAB
+        run: ./gradlew assembleDebug bundleRelease -x lint
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+        # Unsigned unless the signing keystore is provided via repository
+        # secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).
 
       - name: Upload test reports
         if: always()
